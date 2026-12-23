@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "attendance-report"
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy",
+    "pytesseract",
+    "pdf2image",
+    "Pillow",
+    "jinja2",       # HTML templates
+    "playwright",   # HTML -> PDF with headless Chromium (also run: playwright install chromium)
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+attendance-report = "attendance_report.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+attendance_report = ["generation/templates/*", "generation/fonts/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

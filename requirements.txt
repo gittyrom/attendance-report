@@ -1,0 +1,8 @@
+# Same as pyproject.toml (use `pip install -e ".[dev]"` for the full install with the command)
+numpy
+pytesseract
+pdf2image
+Pillow
+jinja2
+playwright
+pytest

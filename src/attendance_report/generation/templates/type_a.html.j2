@@ -1,0 +1,79 @@
+{% extends "base.html.j2" %}
+{# Type A: the simple employee card (n_r_*). Positions measured on n_r_10_n / n_r_5_n at 150 dpi. #}
+{% block title %}כרטיס עובד{% endblock %}
+{% block style %}
+  :root { --row: calc(25.9 * var(--u)); --line: 0.3mm; --grey: #c3c3c3; }
+  table { font-weight: bold; }
+  table td, table th { border: var(--line) solid #000; }
+  .grey { background: var(--grey); }
+  /* name box: right edge 805, rows 28.4 high */
+  table.name { right: calc(435 * var(--u)); top: calc(284 * var(--u)); width: calc(337 * var(--u)); }
+  table.name td { height: calc(28.4 * var(--u)); font-size: 10pt; border-width: 0.5mm; }
+  table.name td.label { width: calc(112 * var(--u)); text-align: right; padding-right: calc(6 * var(--u)); }
+  /* summary: right edge 905 */
+  table.summary { right: calc(335 * var(--u)); top: calc(340 * var(--u)); width: calc(437 * var(--u)); }
+  table.summary td { height: calc(28.4 * var(--u)); font-size: 10pt; }
+  table.summary td.label { text-align: right; padding-right: calc(5 * var(--u)); }
+  table.summary td.value { text-align: center; }
+  /* "כרטיס עובד לחודש" box: right edge 800 */
+  table.month { right: calc(435 * var(--u)); top: calc(477 * var(--u)); width: calc(442 * var(--u)); }
+  table.month td { height: calc(33 * var(--u)); font-size: 10pt; border-width: 0.5mm; }
+  table.month td.label { width: calc(217 * var(--u)); text-align: right; padding-right: calc(8 * var(--u)); }
+  table.month td.period { text-align: center; }
+  /* the main table: right edge 898, 650 wide */
+  table.grid { right: calc(342 * var(--u)); top: calc(535 * var(--u)); width: calc(650 * var(--u)); }
+  table.grid th {
+    height: calc(55.7 * var(--u)); font-size: 11pt; text-align: center; vertical-align: bottom;
+    line-height: calc(28 * var(--u)); padding: 0;
+  }
+  table.grid th span { position: relative; top: calc(3 * var(--u)); }
+  table.grid th.mid { vertical-align: middle; }
+  table.grid td { height: var(--row); line-height: calc(25 * var(--u)); font-size: 11pt; text-align: center; }
+  table.grid td.notes { overflow: visible; }   /* a long note spills left, like in the scan */
+  tr.shabbat td:not(.notes) { background: var(--grey); }
+{% endblock %}
+{% block content %}
+{% set s = report.summary %}
+<table class="name">
+  <tr><td class="grey label">שם העובד:</td><td class="grey">{{ report.header.employee_name or "" }}</td></tr>
+  <tr><td colspan="2"></td></tr>
+</table>
+
+<table class="summary">
+  <colgroup><col style="width: calc(320 * var(--u))"><col style="width: calc(117 * var(--u))"></colgroup>
+  <tr><td class="label">סה"כ ימי עבודה לחודש</td><td class="value">{{ s.total_days if s.total_days is not none else "" }}</td></tr>
+  <tr><td class="label">סה"כ שעות חודשיות</td><td class="value">{{ s.total_hours|hours_2 }}</td></tr>
+  <tr><td class="label">מחיר לשעה</td><td class="value">{{ s.hourly_rate|money }} ₪</td></tr>
+  <tr><td class="label">סה"כ לתשלום</td><td class="value">{{ s.total_to_pay|money }} ₪</td></tr>
+</table>
+
+<table class="month">
+  <tr><td class="grey label">כרטיס עובד לחודש:</td><td class="grey period">{{ report.header.period_label or "" }}</td></tr>
+</table>
+
+<table class="grid">
+  <colgroup>
+    <col style="width: calc(101 * var(--u))"><col style="width: calc(110 * var(--u))">
+    <col style="width: calc(105 * var(--u))"><col style="width: calc(120 * var(--u))">
+    <col style="width: calc(105 * var(--u))"><col style="width: calc(109 * var(--u))">
+  </colgroup>
+  <thead>
+    <tr>
+      <th><span>תאריך</span></th><th><span>יום<br>בשבוע</span></th><th><span>שעת<br>כניסה</span></th>
+      <th><span>שעת יציאה</span></th><th><span>סה"כ<br>שעות</span></th><th class="mid"><span>הערות</span></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for row in report.rows %}
+    <tr class="{{ 'shabbat' if row.day_name == 'שבת' else '' }}">
+      <td class="date">{{ row.date|date_short }}</td>
+      <td class="day">{{ row.day_name }}</td>
+      <td>{{ row.entry_time|time_short }}</td>
+      <td>{{ row.exit_time|time_short }}</td>
+      <td>{{ row.total_hours|hours_2 }}</td>
+      <td class="notes">{{ row.notes or "" }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>{% block title %}{% endblock %}</title>
+<style>
+  /* The layout copies the scanned originals: every size below is measured on the scans at
+     150 dpi and written in "u" = one scan pixel (1/150 inch). So a number in the CSS is a
+     position on the original page. */
+  :root { --u: 0.169333mm; }
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #fff; }
+  body {
+    direction: rtl;
+    color: #000;
+    /* Every font in this list has Hebrew glyphs: Arial (Windows/macOS), Liberation Sans
+       (Arial-compatible, Linux/Docker), DejaVu Sans (almost every Linux). */
+    font-family: Arial, "Liberation Sans", "DejaVu Sans", sans-serif;
+  }
+  .page { position: relative; width: 210mm; height: 297mm; overflow: hidden; page-break-after: avoid; }
+  table { border-collapse: collapse; table-layout: fixed; position: absolute; direction: rtl; }
+  td, th { padding: 0; overflow: hidden; white-space: nowrap; }
+{% block style %}{% endblock %}
+</style>
+</head>
+<body>
+<div class="page">
+{% block content %}{% endblock %}
+</div>
+</body>
+</html>

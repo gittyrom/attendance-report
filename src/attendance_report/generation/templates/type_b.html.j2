@@ -1,0 +1,103 @@
+{% extends "base.html.j2" %}
+{# Type B: the detailed company report (a_r_*). Positions measured on a_r_9 / a_r_25 at 150 dpi. #}
+{% block title %}{{ report.header.company or "דו\"ח נוכחות" }}{% endblock %}
+{% block style %}
+  :root { --row: calc(26.8 * var(--u)); --line: 0.3mm; }
+  .company {
+    position: absolute; right: calc(136 * var(--u)); top: calc(160 * var(--u));
+    font-weight: bold; font-size: 11pt; line-height: calc(26 * var(--u)); white-space: nowrap;
+  }
+  .employee {
+    position: absolute; right: calc(136 * var(--u)); top: calc(186 * var(--u));
+    font-size: 10pt; line-height: calc(24 * var(--u)); white-space: nowrap;
+  }
+  table.main { right: calc(136 * var(--u)); top: calc(212 * var(--u)); width: calc(913 * var(--u)); }
+  table.main th {
+    height: calc(30 * var(--u)); border-top: var(--line) solid #000; border-right: var(--line) solid #000;
+    font-weight: bold; font-size: 10.5pt; text-align: right; padding: calc(5 * var(--u)) 0 0 0; padding-right: calc(7 * var(--u)); vertical-align: middle;
+  }
+  table.main th.date { padding-right: calc(4 * var(--u)); }
+  table.main th.place { padding-right: calc(2 * var(--u)); overflow: visible; }
+  table.main th.day { background: #9a9a9a; }
+  table.main td {
+    height: var(--row); line-height: var(--row); font-size: 10pt; text-align: right; padding-right: calc(7 * var(--u));
+  }
+  table.main td.date { padding-right: calc(8 * var(--u)); }
+  table.main td.place {
+    padding-right: calc(2 * var(--u));
+    background: linear-gradient(#000, #000) calc(24 * var(--u)) 50% / calc(2 * var(--u)) 80% no-repeat;
+    overflow: visible;
+  }
+  tr.shabbat td.day { background: #9a9a9a; }
+  table.box { right: calc(136 * var(--u)); width: calc(234 * var(--u)); border: var(--line) solid #000; }
+  table.box td {
+    height: var(--row); line-height: var(--row); font-size: 10.5pt; text-align: right;
+    border: var(--line) solid #000; padding-right: calc(5 * var(--u));
+  }
+  table.box td.value { padding-right: calc(5 * var(--u)); }
+{% endblock %}
+{% block content %}
+{% set s = report.summary %}
+{% set n = report.rows|length %}
+{% if report.header.company %}
+<div class="company">{{ report.header.company }}</div>
+{% endif %}
+{% if report.header.employee_name %}
+<div class="employee">{{ report.header.employee_name }}</div>
+{% endif %}
+<table class="main">
+  <colgroup>
+    <col style="width: calc(118 * var(--u))"><col style="width: calc(118 * var(--u))">
+    <col style="width: calc(75 * var(--u))"><col style="width: calc(71 * var(--u))">
+    <col style="width: calc(66 * var(--u))"><col style="width: calc(86 * var(--u))">
+    <col style="width: calc(76 * var(--u))"><col style="width: calc(79 * var(--u))">
+    <col style="width: calc(79 * var(--u))"><col style="width: calc(78 * var(--u))">
+    <col style="width: calc(67 * var(--u))">
+  </colgroup>
+  <thead>
+    <tr>
+      <th class="date">תאריך</th><th class="day">יום</th><th class="place">מקום ע'</th><th>כניסה</th><th>יציאה</th>
+      <th>הפסקה</th><th>סה"כ</th><th>100%</th><th>125%</th><th>150%</th><th>שבת</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for row in report.rows %}
+    <tr class="{{ 'shabbat' if row.day_name == 'שבת' else '' }}">
+      <td class="date">{{ row.date|date_long }}</td>
+      <td class="day">{{ row.day_name|day_long }}</td>
+      <td class="place">{{ row.workplace or "" }}</td>
+      <td>{{ row.entry_time|time_padded }}</td>
+      <td>{{ row.exit_time|time_padded }}</td>
+      <td>{{ row.break_time|duration_hhmm }}</td>
+      <td>{{ row.total_hours|hours_2 }}</td>
+      <td>{{ row.hours_100|hours_2 }}</td>
+      <td>{{ row.hours_125|hours_2 }}</td>
+      <td>{{ row.hours_150|hours_2 }}</td>
+      <td>{{ row.shabbat|hours_2 }}</td>
+    </tr>
+    {% endfor %}
+    <tr class="totals">
+      <td class="date">{{ s.total_days if s.total_days is not none else "" }}</td><td></td><td></td><td></td><td></td>
+      <td>{{ s.total_break|duration_hhmm }}</td>
+      <td>{{ s.total_hours|hours_2 }}</td>
+      <td>{{ s.hours_100|hours_2 }}</td>
+      <td>{{ s.hours_125|hours_2 }}</td>
+      <td>{{ s.hours_150|hours_2 }}</td>
+      <td>{{ s.shabbat_150|hours_2 }}</td>
+    </tr>
+  </tbody>
+</table>
+
+{# the side box starts right under the totals row: header 30 + (rows + totals) * 26.8, from the table top #}
+<table class="box" style="top: calc({{ (212 + 30 + (n + 1) * 26.8 + 3)|round(1) }} * var(--u))">
+  <colgroup><col style="width: calc(128 * var(--u))"><col style="width: calc(106 * var(--u))"></colgroup>
+  <tr><td>ימים</td><td class="value">{{ s.total_days if s.total_days is not none else "" }}</td></tr>
+  <tr><td>סה"כ שעות</td><td class="value">{{ s.total_hours|hours_trim }}</td></tr>
+  <tr><td>שעות 100%</td><td class="value">{{ s.hours_100|hours_trim }}</td></tr>
+  <tr><td>שעות 125%</td><td class="value">{{ s.hours_125|hours_trim }}</td></tr>
+  <tr><td>שעות 150%</td><td class="value">{{ s.hours_150|hours_trim }}</td></tr>
+  <tr><td>שבת 150%</td><td class="value">{{ s.shabbat_150|hours_trim }}</td></tr>
+  <tr><td>בונוס</td><td class="value">{{ s.bonus|hours_trim or "0" }}</td></tr>
+  <tr><td>נסיעות</td><td class="value">{{ s.travel|hours_trim or "0" }}</td></tr>
+</table>
+{% endblock %}
