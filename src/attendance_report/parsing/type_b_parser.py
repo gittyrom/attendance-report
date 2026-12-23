@@ -1,6 +1,6 @@
 from typing import List, Optional, Tuple
 
-from attendance_report.domain.exceptions import RowParseError
+from attendance_report.domain.exceptions import ParseError, RowParseError
 from attendance_report.domain.models import (
     AttendanceRow,
     ReportHeader,
@@ -71,8 +71,10 @@ class TypeBParser(BaseParser):
         if len(numbers) == _NUMBERS_PER_ROW:
             total, hours_100, hours_125, hours_150, shabbat = (parse_decimal(n) for n in numbers)
         elif len(numbers) == _NUMBERS_PER_ROW - 1:
-            # OCR lost the last column (shabbat). It is recoverable: the four columns
+            # OCR lost one column. We assume it is the last one (shabbat): the four columns
             # must add up to the total, so shabbat = total - (100% + 125% + 150%).
+            # The row alone cannot prove WHICH column was lost, so the row is flagged and
+            # accepted only if there is a totals line to check it against (_parse_summary).
             total, hours_100, hours_125, hours_150 = (parse_decimal(n) for n in numbers)
             shabbat = total - (hours_100 + hours_125 + hours_150)
             if shabbat < 0:
@@ -124,5 +126,14 @@ class TypeBParser(BaseParser):
                     hours_150=parse_decimal(h150),
                     shabbat_150=parse_decimal(shabbat),
                 )
-        # No totals line was read: leave the summary empty. The transformation recomputes it anyway.
+        # No totals line was read. A recovered column is then an unconfirmed guess: stop.
+        # (With a totals line, transformation/validation.py compares every column with it.)
+        recovered = [row.date.isoformat() for row in rows if VALUE_RECOVERED in row.flags]
+        if recovered:
+            raise ParseError(
+                "a column was lost on {} and there is no totals line to confirm which one".format(
+                    ", ".join(recovered)
+                )
+            )
+        # Otherwise leave the summary empty: the transformation recomputes it anyway.
         return ReportSummary()

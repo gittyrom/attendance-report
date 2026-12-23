@@ -151,6 +151,6 @@ All numbers (shift range, step, overtime threshold, limits) live in `config/rule
 ## Known limits
 
 * If OCR loses a workplace, the row prints an empty workplace (it is flagged, never invented).
-* Bonus and travel in type B are not read by the parser, so those two lines of the side box are left out.
+* Bonus and travel in type B are not read by the parser, so their cells in the side box stay empty.
 * The employee name is printed only if OCR read it as a clean Hebrew name.
 * The PDF is not byte-identical between runs (the PDF writer stamps a creation time); the HTML and all data are.

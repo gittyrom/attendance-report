@@ -97,7 +97,7 @@
   <tr><td>שעות 125%</td><td class="value">{{ s.hours_125|hours_trim }}</td></tr>
   <tr><td>שעות 150%</td><td class="value">{{ s.hours_150|hours_trim }}</td></tr>
   <tr><td>שבת 150%</td><td class="value">{{ s.shabbat_150|hours_trim }}</td></tr>
-  <tr><td>בונוס</td><td class="value">{{ s.bonus|hours_trim or "0" }}</td></tr>
-  <tr><td>נסיעות</td><td class="value">{{ s.travel|hours_trim or "0" }}</td></tr>
+  <tr><td>בונוס</td><td class="value">{{ s.bonus|hours_trim }}</td></tr>
+  <tr><td>נסיעות</td><td class="value">{{ s.travel|hours_trim }}</td></tr>
 </table>
 {% endblock %}

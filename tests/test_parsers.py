@@ -9,8 +9,8 @@ import pytest
 from attendance_report.transformation.validation import check_report
 from attendance_report.domain.models import VALUE_RECOVERED, WORKPLACE_MISSING
 from attendance_report.domain.report_type import ReportType
-from attendance_report.domain.exceptions import ParseError, RowParseError
-from attendance_report.main import read_report
+from attendance_report.domain.exceptions import ParseError, RowParseError, TransformationError
+from attendance_report.main import build_service, read_report
 from attendance_report.parsing.parser_factory import ParserFactory
 from attendance_report.parsing.type_b_parser import TypeBParser
 from attendance_report.parsing.type_a_parser import TypeAParser
@@ -84,6 +84,21 @@ def test_empty_type_a_row_has_no_times():
 def test_type_a_notes_are_kept():
     report = read_report(raw("n_r_5_n"))
     assert next(r for r in report.rows if r.date == dt.date(2022, 9, 26)).notes == "ראש השנה"
+
+
+# a REGULAR day (Sunday) whose 100% column was lost by OCR: it looks like a lost shabbat column
+LOST_100 = "02/10/2022 ראשון גליליון 08:00 15:00 00:30 6.50 0.00 0.00 0.00\n"
+
+
+def test_lost_column_without_a_totals_line_is_rejected():
+    with pytest.raises(ParseError, match="2022-10-02"):
+        TypeBParser().parse(LOST_100)
+
+
+def test_wrongly_recovered_column_is_caught_by_the_totals_line():
+    report = TypeBParser().parse(LOST_100 + "1 00:30 6.50 6.50 0.00 0.00 0.00\n")
+    with pytest.raises(TransformationError, match="source report.*hours_100"):
+        build_service().transform(report, 1)
 
 
 # ---------- a broken row fails loudly instead of disappearing ----------

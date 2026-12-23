@@ -167,3 +167,16 @@ def test_type_b_totals_row_starts_with_the_number_of_days():
 def test_page_is_a_plain_white_a4_without_margins():
     html = HtmlRenderer().render_to_string(new_report("n_r_10_n"))
     assert "size: A4; margin: 0" in html and "background: #fff" in html
+
+
+def test_type_b_bonus_and_travel_are_empty_when_not_read_and_printed_when_known():
+    report = new_report("a_r_9")
+    assert report.summary.bonus is None and report.summary.travel is None
+    html = HtmlRenderer().render_to_string(report)
+    for label in ("בונוס", "נסיעות"):
+        assert '<td>{}</td><td class="value"></td>'.format(label) in html
+
+    known = dataclasses.replace(report, summary=dataclasses.replace(report.summary, bonus=D("0"), travel=D("26.50")))
+    html = HtmlRenderer().render_to_string(known)
+    assert '<td>בונוס</td><td class="value">0</td>' in html
+    assert '<td>נסיעות</td><td class="value">26.5</td>' in html

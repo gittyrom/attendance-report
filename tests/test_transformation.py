@@ -246,6 +246,13 @@ def test_type_a_summary_is_recomputed_and_fixed_values_kept(name):
     assert result.summary.total_to_pay == (exact * original.summary.hourly_rate).quantize(D("0.01"))
 
 
+def test_type_a_without_hourly_rate_does_not_keep_the_old_pay():
+    report = load("n_r_10_n")
+    no_rate = dataclasses.replace(report, summary=dataclasses.replace(report.summary, hourly_rate=None))
+    with pytest.raises(TransformationError, match="hourly rate"):
+        transform_report(no_rate, 1)
+
+
 # ---------- the service ----------
 
 def test_unknown_report_type_is_rejected():

@@ -5,6 +5,7 @@ from decimal import Decimal
 from typing import Sequence
 
 from ..config.rules import RULES, TransformRules
+from ..domain.exceptions import TransformationError
 from ..domain.models import AttendanceRow, ReportSummary, round_hours
 from ..domain.report_type import ReportType
 from .base_strategy import BaseTransformationStrategy
@@ -35,8 +36,14 @@ class TypeATransformationStrategy(BaseTransformationStrategy):
         minutes = sum(r.worked_minutes for r in new_rows if r.worked_minutes is not None)
         exact_hours = Decimal(minutes) / Decimal(60)
 
-        total_to_pay = old_summary.total_to_pay
-        if old_summary.hourly_rate is not None:
+        total_to_pay = None
+        if old_summary.hourly_rate is None:
+            # Copying the old pay next to the new hours would look valid and be wrong.
+            if old_summary.total_to_pay is not None:
+                raise TransformationError(
+                    "the hourly rate was not read, so the total to pay cannot be recomputed"
+                )
+        else:
             total_to_pay = round_hours(exact_hours * old_summary.hourly_rate)
 
         return dataclasses.replace(
